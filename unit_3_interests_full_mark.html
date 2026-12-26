@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 3: Interests | الاختبار التفاعلي الشامل (Full Mark)</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tone.js for Tactile UI & Celebration Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <!-- Google Fonts: Cairo (Arabic) + Fredoka & Nunito (English) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Theme Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                        english: ['Fredoka', 'Nunito', 'sans-serif'],
+                        bodyEn: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        olive: {
+                            50: '#f6f8f1',
+                            100: '#e9efe0',
+                            200: '#d3dfc2',
+                            500: '#74884c',
+                            600: '#5c6e3a',
+                            700: '#49582e',
+                            800: '#3a4625',
+                        },
+                        terra: {
+                            50: '#fdf5f0',
+                            100: '#fbe6db',
+                            500: '#b85630',
+                            600: '#9e4321',
+                            700: '#81361b',
+                        },
+                        warmcream: '#faf7f2',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at top right, #f6f8f1 0%, #faf7f2 48%, #fdf5f0 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .en-text {
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+            direction: ltr;
+            unicode-bidi: isolate;
+        }
+
+        .en-sentence {
+            font-family: 'Nunito', sans-serif;
+            direction: ltr;
+            unicode-bidi: isolate;
+        }
+
+        /* Word bank chip transitions */
+        .word-chip {
+            transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease, background-color 0.2s ease;
+            user-select: none;
+        }
+        .word-chip:hover:not(.chip-used) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(73, 88, 46, 0.18);
+        }
+        .word-chip.chip-used {
+            opacity: 0.4;
+            text-decoration: line-through;
+            cursor: not-allowed;
+        }
+
+        /* Interactive drop blank slot */
+        .blank-slot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 112px;
+            padding: 3px 14px;
+            margin: 0 5px;
+            border-radius: 12px;
+            border: 2px dashed #b85630;
+            background: #fffbeb;
+            color: #9e4321;
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            vertical-align: middle;
+        }
+        .blank-slot.active-blank {
+            border-style: solid;
+            border-color: #f59e0b;
+            background: #fef3c7;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+            transform: scale(1.03);
+        }
+        .blank-slot.filled-blank {
+            border-style: solid;
+            border-color: #5c6e3a;
+            background: #e9efe0;
+            color: #3a4625;
+        }
+        .blank-slot.drag-over {
+            background: #fde68a;
+            border-color: #d97706;
+            transform: scale(1.06);
+        }
+        .blank-slot.graded-correct {
+            border-color: #10b981 !important;
+            background: #d1fae5 !important;
+            color: #065f46 !important;
+        }
+        .blank-slot.graded-wrong {
+            border-color: #ef4444 !important;
+            background: #fee2e2 !important;
+            color: #991b1b !important;
+        }
+
+        /* Missing letter inline boxes */
+        .letter-input {
+            width: 32px;
+            height: 36px;
+            text-align: center;
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            border: 2px solid #b85630;
+            background: #fff7ed;
+            color: #9e4321;
+            outline: none;
+            transition: all 0.18s ease;
+            text-transform: lowercase;
+        }
+        .letter-input:focus {
+            border-color: #f59e0b;
+            background: #fef3c7;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+            transform: scale(1.08);
+        }
+        .letter-input.correct-slot {
+            border-color: #10b981 !important;
+            background: #d1fae5 !important;
+            color: #065f46 !important;
+        }
+        .letter-input.wrong-slot {
+            border-color: #ef4444 !important;
+            background: #fee2e2 !important;
+            color: #991b1b !important;
+        }
+
+        /* Matching items highlight */
+        .match-item {
+            transition: all 0.2s ease;
+        }
+        .match-item.selected-match {
+            border-color: #f59e0b !important;
+            background: #fffbeb !important;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+            transform: scale(1.02);
+        }
+
+        /* Confetti canvas overlay */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 120;
+        }
+
+        /* Custom sleek scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1ede6; }
+        ::-webkit-scrollbar-thumb { background: #b5be9e; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #74884c; }
+
+        /* Print Styles for Certificate & Result */
+        @media print {
+            header, nav, .no-print, #toastContainer, #confettiCanvas {
+                display: none !important;
+            }
+            body {
+                background: #ffffff !important;
+            }
+            #certificateModal {
+                position: static !important;
+                background: transparent !important;
+                padding: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-amber-200 selection:text-slate-900">
+
+    <!-- Confetti Celebration Canvas -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Custom Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 items-center pointer-events-none w-11/12 max-w-md no-print"></div>
+
+    <!-- ========================================================= -->
+    <!-- TOP STICKY EXAM HEADER & LIVE PROGRESS BAR                -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-olive-200/80 shadow-sm no-print">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- Exam Brand & Title -->
+                <div class="flex items-center gap-3">
+                    <div class="relative flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-olive-600 to-olive-800 text-white shadow-md shrink-0">
+                        <span class="text-2xl">📝</span>
+                        <span class="absolute -bottom-1 -left-1 bg-amber-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-lg border-2 border-white">32</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="text-base sm:text-xl font-black text-olive-800 leading-tight">
+                                الاختبار التفاعلي الشامل • الوحدة الثالثة
+                            </h1>
+                            <span class="en-text text-xs font-bold px-2.5 py-0.5 rounded-full bg-terra-100 text-terra-700 border border-terra-500/20">
+                                Unit 3: Interests
+                            </span>
+                            <span class="en-text text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300/70">
+                                Top Goal 3 • Full Mark
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 font-semibold">
+                            الاستعداد للاختبارات المركزية • 5 مهارات متنوعة تغطي أوراق العمل الثلاث بالكامل
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Timer, Sound, Voice, Submit -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <!-- Elapsed Timer -->
+                    <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-xs sm:text-sm font-extrabold" title="الوقت المنقضي">
+                        <span>⏱️</span>
+                        <span id="examTimer" class="en-text">00:00</span>
+                    </div>
+
+                    <!-- Audio SFX Toggle -->
+                    <button onclick="toggleSfx()" title="تشغيل أو كتم المؤثرات الصوتية"
+                        class="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition active:scale-95">
+                        <span id="sfxIcon" class="text-base">🔊</span>
+                    </button>
+
+                    <!-- Reset Button -->
+                    <button onclick="openResetModal()" title="إعادة الاختبار من البداية"
+                        class="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs sm:text-sm font-extrabold transition active:scale-95">
+                        <span>🔄</span>
+                        <span class="hidden sm:inline">إعادة</span>
+                    </button>
+
+                    <!-- Live Answered / Score Badge -->
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-l from-amber-500 to-terra-500 text-white shadow-sm">
+                        <span class="text-base">🏆</span>
+                        <div class="leading-none">
+                            <div id="scorePillTitle" class="text-[10px] opacity-90 font-semibold">المُنجز</div>
+                            <div id="headerProgressValue" class="text-sm font-black en-text">0 / 32</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thin Interactive Progress Bar -->
+            <div class="w-full h-2.5 bg-olive-100 rounded-full overflow-hidden">
+                <div id="topProgressBar" class="h-full bg-gradient-to-l from-emerald-500 via-olive-500 to-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- MAIN EXAM CONTENT                                         -->
+    <!-- ========================================================= -->
+    <main class="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
+
+        <!-- ===================================================== -->
+        <!-- STUDENT INFO CARD + VOICE INDICATOR + VIEW SWITCHER   -->
+        <!-- ===================================================== -->
+        <section class="bg-white rounded-3xl p-4 sm:p-5 border border-olive-200/80 shadow-sm space-y-4 no-print">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                <!-- Student Name -->
+                <div class="md:col-span-5 relative">
+                    <label class="block text-xs font-extrabold text-olive-800 mb-1">اسم الطالب / الطالبة <span class="en-text text-slate-400">(Name)</span></label>
+                    <input id="studentNameInput" type="text" placeholder="اكتب اسمك هنا ليظهر في شهادة Full Mark..."
+                        class="w-full px-4 py-2.5 rounded-xl bg-warmcream border border-olive-200 focus:border-olive-500 focus:ring-2 focus:ring-olive-200 outline-none text-sm font-bold">
+                </div>
+                <!-- Class -->
+                <div class="md:col-span-3 relative">
+                    <label class="block text-xs font-extrabold text-olive-800 mb-1">الصف / الفصل <span class="en-text text-slate-400">(Class)</span></label>
+                    <input id="studentClassInput" type="text" placeholder="مثال: 6/A"
+                        class="w-full px-4 py-2.5 rounded-xl bg-warmcream border border-olive-200 focus:border-olive-500 focus:ring-2 focus:ring-olive-200 outline-none text-sm font-bold">
+                </div>
+                <!-- Active Voice Selector Pill -->
+                <div class="md:col-span-4 flex flex-col justify-end">
+                    <label class="block text-xs font-extrabold text-olive-800 mb-1">المساعد الصوتي للنطق</label>
+                    <div class="relative">
+                        <button id="activeVoiceBtn" onclick="toggleVoiceDropdown()" type="button"
+                            class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-indigo-50/90 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 transition active:scale-95">
+                            <span class="flex items-center gap-2 truncate">
+                                <svg class="w-4 h-4 text-indigo-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 14v-3a9 9 0 0 1 18 0v3"/>
+                                    <path d="M21 15a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/>
+                                    <path d="M3 15a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/>
+                                    <path d="M12 19a3 3 0 0 0 3-3"/>
+                                </svg>
+                                <span id="activeVoiceLabel" class="en-text text-xs font-bold truncate">Microsoft Ava Multilingual Online (Natural)</span>
+                            </span>
+                            <span class="text-indigo-500 text-xs shrink-0">▾</span>
+                        </button>
+                        <div id="voiceDropdownMenu" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-indigo-100 p-2 z-50">
+                            <div class="flex items-center justify-between px-3 py-1.5 border-b border-slate-100 mb-1">
+                                <span class="text-xs font-extrabold text-slate-700">اختيار المتحدثة</span>
+                                <button onclick="testActiveVoice()" type="button" class="text-xs font-bold px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100">🔊 اختبار</button>
+                            </div>
+                            <div id="voiceOptionsList" class="max-h-52 overflow-y-auto space-y-1 p-1"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Navigation Tabs across the 5 Sections -->
+            <div class="pt-2 border-t border-olive-100 flex items-center gap-2 overflow-x-auto pb-1">
+                <button onclick="switchView('all')" data-tab="all" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-olive-700 text-white shadow-sm transition">
+                    📋 عرض الاختبار كاملاً (32)
+                </button>
+                <button onclick="switchView('sec1')" data-tab="sec1" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-olive-50 text-olive-800 hover:bg-olive-100 transition">
+                    1️⃣ التوصيل بالصور <span id="badge-sec1" class="en-text text-[11px] opacity-80">(0/5)</span>
+                </button>
+                <button onclick="switchView('sec2')" data-tab="sec2" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-olive-50 text-olive-800 hover:bg-olive-100 transition">
+                    2️⃣ إكمال الجمل (1) <span id="badge-sec2" class="en-text text-[11px] opacity-80">(0/8)</span>
+                </button>
+                <button onclick="switchView('sec3')" data-tab="sec3" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-olive-50 text-olive-800 hover:bg-olive-100 transition">
+                    3️⃣ الحروف الناقصة <span id="badge-sec3" class="en-text text-[11px] opacity-80">(0/8)</span>
+                </button>
+                <button onclick="switchView('sec4')" data-tab="sec4" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-olive-50 text-olive-800 hover:bg-olive-100 transition">
+                    4️⃣ اكتب الكلمة الصحيحة <span id="badge-sec4" class="en-text text-[11px] opacity-80">(0/5)</span>
+                </button>
+                <button onclick="switchView('sec5')" data-tab="sec5" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-olive-50 text-olive-800 hover:bg-olive-100 transition">
+                    5️⃣ إكمال الجمل (2) <span id="badge-sec5" class="en-text text-[11px] opacity-80">(0/6)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SECTION 1: MATCH THE WORDS WITH THEIR PICTURES (5 Qs) -->
+        <!-- ===================================================== -->
+        <section id="sec1" class="exam-section bg-white rounded-3xl p-5 sm:p-7 border-2 border-olive-200/80 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-olive-100 pb-4">
+                <div class="flex items-center gap-3">
+                    <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-terra-500 to-terra-700 text-white font-black text-xl flex items-center justify-center shadow-sm shrink-0">1</span>
+                    <div>
+                        <h2 class="en-text text-lg sm:text-xl font-bold text-olive-800">Match the Words with Their Pictures</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 font-bold">انقر على الكلمة من العمود (A) ثم انقر على الصورة المطابقة من العمود (B) للتوصيل الذكي</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="clearMatches()" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
+                        مسح التوصيلات
+                    </button>
+                    <button onclick="checkSection(1)" type="button" class="px-4 py-1.5 rounded-xl bg-olive-700 hover:bg-olive-800 text-white text-xs font-extrabold transition active:scale-95">
+                        ✓ تحقق من القسم 1
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive SVG-Connected Matching Board (LTR so A is on left, B on right just like worksheet!) -->
+            <div id="matchingBoardWrapper" dir="ltr" class="relative grid grid-cols-1 md:grid-cols-12 gap-6 items-center py-2">
+                <!-- Live SVG Connector Lines Layer (Desktop/Tablet) -->
+                <svg id="matchLinesSvg" class="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+
+                <!-- Column A: Words -->
+                <div class="md:col-span-5 space-y-3 z-20">
+                    <div class="text-center en-text font-bold text-sm text-olive-700 bg-olive-50 py-1 rounded-xl border border-olive-200">Column A • Words</div>
+                    <div id="matchWordsCol" class="space-y-3"></div>
+                </div>
+
+                <!-- Middle Spacer for SVG lines -->
+                <div class="hidden md:flex md:col-span-2 items-center justify-center">
+                    <div class="text-xs font-bold text-slate-400 text-center bg-warmcream px-2.5 py-1.5 rounded-xl border border-olive-100">
+                        انقر للتوصيل 🔗
+                    </div>
+                </div>
+
+                <!-- Column B: Pictures -->
+                <div class="md:col-span-5 space-y-3 z-20">
+                    <div class="text-center en-text font-bold text-sm text-terra-700 bg-terra-50 py-1 rounded-xl border border-terra-200">Column B • Pictures</div>
+                    <div id="matchPicsCol" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SECTION 2: COMPLETE THE SENTENCES - PART 1 & 2 (8 Qs) -->
+        <!-- ===================================================== -->
+        <section id="sec2" class="exam-section bg-white rounded-3xl p-5 sm:p-7 border-2 border-olive-200/80 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-olive-100 pb-4">
+                <div class="flex items-center gap-3">
+                    <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-terra-500 to-terra-700 text-white font-black text-xl flex items-center justify-center shadow-sm shrink-0">2</span>
+                    <div>
+                        <h2 class="en-text text-lg sm:text-xl font-bold text-olive-800">Complete the Sentences (1 – 8)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 font-bold">اسحب الكلمة من بنك الكلمات وأفلتها في الفراغ، أو انقر على الكلمة لملء الفراغ المحدد تلقائياً</p>
+                    </div>
+                </div>
+                <button onclick="checkSection(2)" type="button" class="px-4 py-1.5 rounded-xl bg-olive-700 hover:bg-olive-800 text-white text-xs font-extrabold transition active:scale-95">
+                    ✓ تحقق من القسم 2
+                </button>
+            </div>
+
+            <!-- Interactive Sticky Word Bank 1 -->
+            <div class="bg-gradient-to-r from-olive-50 to-amber-50/70 rounded-2xl p-4 border-2 border-olive-200">
+                <div class="flex items-center justify-between mb-2.5 flex-wrap gap-2">
+                    <span class="en-text text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-olive-700 text-white">Word Bank</span>
+                    <span class="text-xs font-bold text-olive-800">💡 انقر على الفراغ المعبّأ لإعادة الكلمة إلى الصندوق</span>
+                </div>
+                <div id="wordBank2" dir="ltr" class="flex flex-wrap items-center justify-center gap-2.5"></div>
+            </div>
+
+            <!-- Sentences 1 to 8 -->
+            <div id="sec2SentencesList" dir="ltr" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SECTION 3: COMPLETE THE MISSING LETTERS (8 Qs)        -->
+        <!-- ===================================================== -->
+        <section id="sec3" class="exam-section bg-white rounded-3xl p-5 sm:p-7 border-2 border-olive-200/80 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-olive-100 pb-4">
+                <div class="flex items-center gap-3">
+                    <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-terra-500 to-terra-700 text-white font-black text-xl flex items-center justify-center shadow-sm shrink-0">3</span>
+                    <div>
+                        <h2 class="en-text text-lg sm:text-xl font-bold text-olive-800">Complete the Missing Letters</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 font-bold">انظر إلى الصورة واكتب الحروف الناقصة داخل المربعات الملوّنة لتكتمل الكلمة الصحيحة</p>
+                    </div>
+                </div>
+                <button onclick="checkSection(3)" type="button" class="px-4 py-1.5 rounded-xl bg-olive-700 hover:bg-olive-800 text-white text-xs font-extrabold transition active:scale-95">
+                    ✓ تحقق من القسم 3
+                </button>
+            </div>
+
+            <div id="sec3LettersGrid" dir="ltr" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SECTION 4: WRITE THE CORRECT WORD (5 Qs)              -->
+        <!-- ===================================================== -->
+        <section id="sec4" class="exam-section bg-white rounded-3xl p-5 sm:p-7 border-2 border-olive-200/80 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-olive-100 pb-4">
+                <div class="flex items-center gap-3">
+                    <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-terra-500 to-terra-700 text-white font-black text-xl flex items-center justify-center shadow-sm shrink-0">4</span>
+                    <div>
+                        <h2 class="en-text text-lg sm:text-xl font-bold text-olive-800">Write the Correct Word (1 – 5)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 font-bold">اقرأ التعريف أو استمع إليه، ثم اكتب الكلمة الإنجليزية الصحيحة (يمكنك استخدام زر التلميح 💡)</p>
+                    </div>
+                </div>
+                <button onclick="checkSection(4)" type="button" class="px-4 py-1.5 rounded-xl bg-olive-700 hover:bg-olive-800 text-white text-xs font-extrabold transition active:scale-95">
+                    ✓ تحقق من القسم 4
+                </button>
+            </div>
+
+            <div id="sec4DefinitionsList" dir="ltr" class="space-y-3.5"></div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SECTION 5: COMPLETE THE SENTENCES - PART 3 (6 Qs)     -->
+        <!-- ===================================================== -->
+        <section id="sec5" class="exam-section bg-white rounded-3xl p-5 sm:p-7 border-2 border-olive-200/80 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-olive-100 pb-4">
+                <div class="flex items-center gap-3">
+                    <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-terra-500 to-terra-700 text-white font-black text-xl flex items-center justify-center shadow-sm shrink-0">5</span>
+                    <div>
+                        <h2 class="en-text text-lg sm:text-xl font-bold text-olive-800">Complete the Sentences — Use the Words in the Box</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 font-bold">أكمل الجمل الست الأخيرة باستخدام الكلمات المناسبة من الصندوق</p>
+                    </div>
+                </div>
+                <button onclick="checkSection(5)" type="button" class="px-4 py-1.5 rounded-xl bg-olive-700 hover:bg-olive-800 text-white text-xs font-extrabold transition active:scale-95">
+                    ✓ تحقق من القسم 5
+                </button>
+            </div>
+
+            <!-- Interactive Word Bank 2 -->
+            <div class="bg-gradient-to-r from-amber-50/80 to-olive-50 rounded-2xl p-4 border-2 border-olive-200">
+                <div class="flex items-center justify-between mb-2.5 flex-wrap gap-2">
+                    <span class="en-text text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-olive-700 text-white">Word Bank</span>
+                    <span class="text-xs font-bold text-olive-800">✨ اسحب أو انقر لاختيار الكلمة المناسبة</span>
+                </div>
+                <div id="wordBank5" dir="ltr" class="flex flex-wrap items-center justify-center gap-2.5"></div>
+            </div>
+
+            <!-- Sentences 1 to 6 -->
+            <div id="sec5SentencesList" dir="ltr" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- FINAL SUBMIT & CERTIFICATE ACTION BAR                 -->
+        <!-- ===================================================== -->
+        <section class="bg-gradient-to-l from-olive-800 via-olive-700 to-terra-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col sm:flex-row items-center justify-between gap-5 no-print">
+            <div class="text-center sm:text-right space-y-1.5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-extrabold">
+                    <span>🌟</span>
+                    <span>Keep Up the Great Work! • بالتوفيق والنجاح</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-black">هل أنت مستعد لاعتماد إجاباتك وإصدار النتيجة؟</h3>
+                <p class="text-xs sm:text-sm text-olive-100 font-semibold">
+                    سيتم تصحيح الأسئلة الـ 32 بدقة، وإظهار التغذية الراجعة، وإصدار شهادة إنجاز <span class="en-text font-bold text-amber-300">Full Mark</span> فورية!
+                </p>
+            </div>
+            <button onclick="submitFullExam()" type="button"
+                class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-900 font-black text-base sm:text-lg shadow-lg transition transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2 shrink-0">
+                <span>🏆</span>
+                <span>تسليم الاختبار وعرض النتيجة</span>
+            </button>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- FINAL RESULT & FULL MARK CERTIFICATE MODAL                -->
+    <!-- ========================================================= -->
+    <div id="certificateModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border-4 border-amber-300 overflow-hidden my-auto">
+            <!-- Certificate Banner -->
+            <div class="bg-gradient-to-l from-olive-800 via-olive-700 to-terra-600 p-6 text-center text-white relative">
+                <button onclick="closeCertificateModal()" class="no-print absolute top-4 left-4 w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 text-white font-black flex items-center justify-center transition">✕</button>
+                <div class="text-5xl mb-2" id="resultMedalEmoji">🏆</div>
+                <div class="inline-block px-4 py-1 rounded-full bg-amber-400 text-slate-900 font-black text-xs en-text mb-2">
+                    Top Goal 3 • Unit 3: Interests • FULL MARK
+                </div>
+                <h2 id="resultHeadline" class="text-2xl sm:text-3xl font-black">أداء رائع ومميز!</h2>
+                <p id="resultStudentLine" class="text-sm text-amber-100 font-bold mt-1"></p>
+            </div>
+
+            <!-- Score Breakdown -->
+            <div class="p-6 space-y-5 bg-warmcream">
+                <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="bg-white rounded-2xl p-3.5 border border-olive-200 shadow-xs">
+                        <div class="text-xs text-slate-500 font-bold">الدرجة النهائية</div>
+                        <div id="finalScoreFraction" class="en-text text-2xl sm:text-3xl font-black text-olive-800 mt-1">0/32</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-3.5 border border-olive-200 shadow-xs">
+                        <div class="text-xs text-slate-500 font-bold">النسبة المئوية</div>
+                        <div id="finalScorePercent" class="en-text text-2xl sm:text-3xl font-black text-terra-600 mt-1">0%</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-3.5 border border-olive-200 shadow-xs">
+                        <div class="text-xs text-slate-500 font-bold">الزمن المستغرق</div>
+                        <div id="finalElapsedTime" class="en-text text-2xl sm:text-3xl font-black text-amber-600 mt-1">00:00</div>
+                    </div>
+                </div>
+
+                <!-- Per-Section Report -->
+                <div class="bg-white rounded-2xl p-4 border border-olive-200 space-y-2.5">
+                    <h4 class="text-sm font-black text-olive-800 mb-2">تحليل الأداء حسب المهارات الخمس:</h4>
+                    <div id="sectionBreakdownList" class="space-y-2 text-xs sm:text-sm font-bold"></div>
+                </div>
+
+                <!-- Modal Buttons -->
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-1 no-print">
+                    <button onclick="closeCertificateModal()" class="px-5 py-2.5 rounded-xl bg-olive-700 hover:bg-olive-800 text-white text-sm font-extrabold transition">
+                        🔍 مراجعة الإجابات
+                    </button>
+                    <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 text-sm font-extrabold transition">
+                        🖨️ طباعة الشهادة
+                    </button>
+                    <button onclick="confirmResetExam()" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-extrabold transition">
+                        🔄 محاولة جديدة
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- CUSTOM RESET CONFIRMATION MODAL (NO NATIVE confirm())     -->
+    <!-- ========================================================= -->
+    <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-olive-200 text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-100 text-rose-600 text-3xl flex items-center justify-center">🔄</div>
+            <h3 class="text-lg font-black text-slate-800">إعادة الاختبار من البداية؟</h3>
+            <p class="text-xs sm:text-sm text-slate-500 font-bold">سيتم مسح جميع الإجابات الحالية وإعادة ضبط المؤقت الزمني لتبدأ محاولة جديدة.</p>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+                <button onclick="closeResetModal()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm transition">إلغاء</button>
+                <button onclick="confirmResetExam()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm transition">نعم، أعد الاختبار</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- FOOTER                                                    -->
+    <!-- ========================================================= -->
+    <footer class="max-w-6xl mx-auto px-4 py-6 text-center text-xs text-slate-500 font-semibold no-print">
+        الاختبار التفاعلي الشامل لوحدة <span class="en-text font-bold text-olive-700">Unit 3: Interests</span> • Top Goal 3 • بالتوفيق والنجاح <span class="en-text font-bold text-terra-600">Good Luck & Full Mark!</span> ✨
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT EXAM ENGINE                                    -->
+    <!-- ========================================================= -->
+    <script>
+        /* =========================================================
+           1. INLINE CRISP SVG ILLUSTRATIONS FOR ALL WORKSHEET ITEMS
+           ========================================================= */
+        const ICONS = {
+            magazine: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#eff6ff"/><rect x="10" y="18" width="60" height="44" rx="5" fill="#1e3a8a"/><rect x="14" y="21" width="25" height="38" rx="2" fill="#ffffff"/><rect x="41" y="21" width="25" height="38" rx="2" fill="#ffffff"/><rect x="17" y="25" width="19" height="14" rx="2" fill="#38bdf8"/><rect x="17" y="42" width="19" height="4" rx="1" fill="#94a3b8"/><rect x="17" y="49" width="14" height="4" rx="1" fill="#cbd5e1"/><rect x="44" y="25" width="19" height="10" rx="2" fill="#f97316"/><rect x="44" y="38" width="19" height="15" rx="2" fill="#22c55e"/></svg>`,
+            violin: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#fef3c7"/><g transform="rotate(35 38 40)"><rect x="35" y="10" width="6" height="22" rx="2" fill="#451a03"/><ellipse cx="38" cy="38" rx="10" ry="9" fill="#b45309" stroke="#78350f" stroke-width="2"/><ellipse cx="38" cy="54" rx="13" ry="12" fill="#b45309" stroke="#78350f" stroke-width="2"/><rect x="33" y="42" width="10" height="8" fill="#b45309"/><line x1="38" y1="14" x2="38" y2="58" stroke="#fef9c3" stroke-width="1.3"/></g><line x1="65" y1="16" x2="42" y2="66" stroke="#78350f" stroke-width="3" stroke-linecap="round"/></svg>`,
+            club: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#fef9c3"/><circle cx="24" cy="28" r="8" fill="#fb923c"/><circle cx="40" cy="24" r="9" fill="#f59e0b"/><circle cx="56" cy="28" r="8" fill="#fbbf24"/><path d="M14 48c0-8 4-12 10-12s10 4 10 12" fill="#10b981"/><path d="M29 48c0-9 5-13 11-13s11 4 11 13" fill="#3b82f6"/><path d="M46 48c0-8 4-12 10-12s10 4 10 12" fill="#ef4444"/><rect x="14" y="44" width="52" height="24" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5"/><text x="40" y="61" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="14" fill="#b85630">Club</text></svg>`,
+            puzzle: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#fef08a"/><path d="M16 18h20v8a4 4 0 0 1 0 8v6H16V18z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/><path d="M36 18h24v22h-8a4 4 0 0 1-8 0h-8v-6a4 4 0 0 0 0-8V18z" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/><path d="M16 40h8a4 4 0 0 1 8 0h4v22H16V40z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><path d="M36 40h8a4 4 0 0 0 8 0h8v22H36v-8a4 4 0 0 1 0-8V40z" fill="#22c55e" stroke="#15803d" stroke-width="2"/></svg>`,
+            prize: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#fefce8"/><path d="M24 22c-10 0-10 16 2 18" fill="none" stroke="#eab308" stroke-width="4" stroke-linecap="round"/><path d="M56 22c10 0 10 16-2 18" fill="none" stroke="#eab308" stroke-width="4" stroke-linecap="round"/><path d="M24 18h32v14c0 11-7 18-16 18s-16-7-16-18V18z" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/><rect x="36" y="50" width="8" height="10" fill="#eab308"/><rect x="24" y="59" width="32" height="9" rx="3" fill="#78350f"/></svg>`,
+            invitation: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#fff1f2"/><rect x="14" y="34" width="52" height="32" rx="5" fill="#f43f5e"/><rect x="20" y="16" width="40" height="32" rx="4" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/><polygon points="14,38 40,56 66,38 66,66 14,66" fill="#fb7185"/><circle cx="40" cy="52" r="5" fill="#be123c"/></svg>`,
+            online: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#eff6ff"/><rect x="14" y="20" width="46" height="34" rx="5" fill="#1e293b"/><rect x="18" y="24" width="38" height="26" rx="2" fill="#0284c7"/><circle cx="37" cy="37" r="9" fill="none" stroke="#fff" stroke-width="1.8"/><line x1="28" y1="37" x2="46" y2="37" stroke="#fff" stroke-width="1.5"/><path d="M10 56h54l-4 7H14z" fill="#64748b"/><path d="M62 30a8 8 0 0 1 10 0" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/><circle cx="67" cy="38" r="2.5" fill="#0284c7"/></svg>`,
+            festival: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#e0f2fe"/><path d="M10 22q30 12 60 0" stroke="#475569" stroke-width="1.8" fill="none"/><polygon points="20,24 28,26 24,33" fill="#ef4444"/><polygon points="36,27 44,27 40,35" fill="#facc15"/><polygon points="52,26 60,24 56,33" fill="#22c55e"/><polygon points="16,64 40,34 64,64" fill="#e11d48"/><polygon points="30,64 40,34 50,64" fill="#fef08a"/><path d="M35 64v-12a5 5 0 0 1 10 0v12z" fill="#1e293b"/></svg>`,
+            bored: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#f1f5f9"/><path d="M22 72c2-12 10-18 18-18s16 6 18 18z" fill="#2563eb"/><circle cx="40" cy="36" r="18" fill="#fdba74"/><path d="M22 33c0-11 8-19 18-19s18 8 18 19c-5-5-11-7-18-7s-13 2-18 7z" fill="#451a03"/><line x1="30" y1="36" x2="36" y2="36" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/><line x1="44" y1="36" x2="50" y2="36" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/><line x1="36" y1="45" x2="44" y2="45" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+            concert: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#0f172a"/><polygon points="20,6 10,60 36,60" fill="#38bdf8" opacity="0.3"/><polygon points="40,6 26,60 54,60" fill="#f43f5e" opacity="0.35"/><polygon points="60,6 44,60 70,60" fill="#facc15" opacity="0.3"/><rect x="10" y="54" width="60" height="12" rx="3" fill="#334155"/><circle cx="28" cy="40" r="4.5" fill="#fde047"/><rect x="24" y="45" width="8" height="11" rx="2" fill="#fde047"/><circle cx="52" cy="40" r="4.5" fill="#38bdf8"/><rect x="48" y="45" width="8" height="11" rx="2" fill="#38bdf8"/></svg>`,
+            pyramid: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#bae6fd"/><circle cx="62" cy="20" r="7" fill="#fde047"/><rect x="0" y="54" width="80" height="26" rx="8" fill="#fcd34d"/><polygon points="10,60 32,28 54,60" fill="#d97706"/><polygon points="32,28 54,60 39,60" fill="#b45309"/><polygon points="38,63 54,38 70,63" fill="#f59e0b"/></svg>`,
+            instrument: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#f5f3ff"/><rect x="37" y="14" width="6" height="20" rx="2" fill="#78350f"/><circle cx="40" cy="40" r="10" fill="#d97706"/><circle cx="40" cy="52" r="13" fill="#d97706"/><circle cx="40" cy="46" r="4.5" fill="#451a03"/><text x="12" y="30" font-size="16">🎵</text><text x="56" y="32" font-size="15">🎶</text></svg>`,
+            experiment: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#f0fdf4"/><path d="M34 18h12v14l14 28a4 4 0 0 1-3.6 5.8H23.6A4 4 0 0 1 20 60l14-28V18z" fill="#fff" stroke="#475569" stroke-width="2.5"/><path d="M29 44h22l7 15a2.5 2.5 0 0 1-2.2 3.6H24.2A2.5 2.5 0 0 1 22 59z" fill="#22c55e"/><circle cx="38" cy="53" r="2.2" fill="#fff"/><circle cx="45" cy="49" r="1.8" fill="#fff"/></svg>`,
+            member: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#ecfdf5"/><circle cx="24" cy="34" r="8" fill="#fdba74"/><circle cx="56" cy="34" r="8" fill="#fed7aa"/><circle cx="40" cy="28" r="10" fill="#fbbf24"/><path d="M14 62c0-10 4-16 10-16s10 6 10 16z" fill="#3b82f6"/><path d="M46 62c0-10 4-16 10-16s10 6 10 16z" fill="#ec4899"/><path d="M26 66c0-13 6-20 14-20s14 7 14 20z" fill="#10b981"/></svg>`,
+            classical: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#fef9c3"/><path d="M18 68c4-14 10-20 22-20s18 6 22 20z" fill="#1e293b"/><circle cx="26" cy="35" r="8" fill="#e2e8f0"/><circle cx="54" cy="35" r="8" fill="#e2e8f0"/><ellipse cx="40" cy="22" rx="14" ry="8" fill="#f8fafc"/><circle cx="40" cy="37" r="13" fill="#fed7aa"/><circle cx="35" cy="36" r="1.6" fill="#1e293b"/><circle cx="45" cy="36" r="1.6" fill="#1e293b"/><text x="56" y="24" font-size="14">🎼</text></svg>`,
+            program: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#fef2f2"/><rect x="10" y="16" width="60" height="48" rx="6" fill="#fffbeb" stroke="#b91c1c" stroke-width="3"/><path d="M10 16h60v12q-15 8-30 0t-30 0z" fill="#dc2626"/><circle cx="28" cy="40" r="5" fill="#f59e0b"/><circle cx="40" cy="38" r="5.5" fill="#3b82f6"/><circle cx="52" cy="40" r="5" fill="#10b981"/><rect x="12" y="54" width="56" height="10" fill="#92400e"/></svg>`,
+            poetry: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#fdf2f8"/><circle cx="34" cy="30" r="12" fill="#fed7aa"/><path d="M22 28c0-9 5-14 12-14s12 5 12 14v8h-24z" fill="#78350f"/><circle cx="34" cy="32" r="9" fill="#fed7aa"/><path d="M18 62l16 5 16-5V44l-16 5-16-5z" fill="#a855f7"/><path d="M62 20c-8 4-12 14-14 26 6-3 14-10 16-20z" fill="#f59e0b"/><rect x="52" y="50" width="14" height="14" rx="4" fill="#1e293b"/></svg>`,
+            football: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#ecfdf5"/><circle cx="38" cy="22" r="8" fill="#fdba74"/><path d="M30 32h16l4 16H26z" fill="#ef4444"/><line x1="32" y1="48" x2="24" y2="62" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/><line x1="44" y1="48" x2="54" y2="56" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="60" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="2"/><circle cx="60" cy="60" r="3" fill="#0f172a"/></svg>`,
+            stamp: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#fdf4ff"/><rect x="18" y="14" width="44" height="52" rx="4" fill="#fff" stroke="#0284c7" stroke-width="3" stroke-dasharray="4 3"/><rect x="24" y="20" width="32" height="40" rx="2" fill="#bae6fd"/><polygon points="26,56 40,32 54,56" fill="#d97706"/></svg>`
+        };
+
+        /* =========================================================
+           2. COMPLETE EXAM DATA (ALL 3 WORKSHEETS = 32 QUESTIONS)
+           ========================================================= */
+        const EXAM_DATA = {
+            // Section 1: Match the Words with Their pictures (5 items)
+            sec1Words: [
+                { id: 1, text: "join (a club)", speak: "join a club", answer: "c" },
+                { id: 2, text: "puzzle", speak: "puzzle", answer: "d" },
+                { id: 3, text: "instrument", speak: "instrument", answer: "b" },
+                { id: 4, text: "magazine", speak: "magazine", answer: "a" },
+                { id: 5, text: "prize", speak: "prize", answer: "e" }
+            ],
+            sec1Pics: [
+                { key: "a", label: "Magazine", icon: "magazine" },
+                { key: "b", label: "Violin / Instrument", icon: "violin" },
+                { key: "c", label: "Club", icon: "club" },
+                { key: "d", label: "Puzzle", icon: "puzzle" },
+                { key: "e", label: "Prize Trophy", icon: "prize" }
+            ],
+
+            // Section 2: Complete the Sentences (Items 1–8 across Worksheet 1 & 2)
+            sec2Bank: ["member", "concert", "violin", "online", "collect", "invitation", "bored", "festival"],
+            sec2Items: [
+                { id: 1, before: "I like to", after: "stamps.", answer: "collect", icon: "stamp" },
+                { id: 2, before: "My sister plays the", after: ".", answer: "violin", icon: "violin" },
+                { id: 3, before: "We watched a music", after: "yesterday.", answer: "concert", icon: "concert" },
+                { id: 4, before: "Ahmed became a", after: "of the science club.", answer: "member", icon: "member" },
+                { id: 5, before: "My teacher sent me an", after: ".", answer: "invitation", icon: "invitation" },
+                { id: 6, before: "I study English", after: ".", answer: "online", icon: "online" },
+                { id: 7, before: "There is a food", after: "in our city.", answer: "festival", icon: "festival" },
+                { id: 8, before: "I have nothing to do. I'm", after: ".", answer: "bored", icon: "bored" }
+            ],
+
+            // Section 3: Complete the Missing Letters (8 items from Worksheet 2)
+            sec3Items: [
+                { id: 1, pattern: "pr_ze", answer: "prize", icon: "prize" },
+                { id: 2, pattern: "c_ncert", answer: "concert", icon: "concert" },
+                { id: 3, pattern: "v_o_in", answer: "violin", icon: "violin" },
+                { id: 4, pattern: "p_ra_id", answer: "pyramid", icon: "pyramid" },
+                { id: 5, pattern: "instr_m_nt", answer: "instrument", icon: "instrument" },
+                { id: 6, pattern: "onl_ne", answer: "online", icon: "online" },
+                { id: 7, pattern: "exp_ri_ent", answer: "experiment", icon: "experiment" },
+                { id: 8, pattern: "inv_tat_on", answer: "invitation", icon: "invitation" }
+            ],
+
+            // Section 4: Write the Correct Word (Items 1–5 across Worksheet 2 & 3)
+            sec4Items: [
+                { id: 1, before: "A person in a club is a", after: ".", answer: "member", icon: "member", hintAr: "عضو" },
+                { id: 2, before: "A newspaper or book for children is a", after: ".", answer: "magazine", icon: "magazine", hintAr: "مجلة" },
+                { id: 3, before: "A letter asking you to come is an", after: ".", answer: "invitation", icon: "invitation", hintAr: "دعوة" },
+                { id: 4, before: "Music by famous composers is called", after: "music.", answer: "classical", icon: "classical", hintAr: "كلاسيكي" },
+                { id: 5, before: "A science activity is an", after: ".", answer: "experiment", icon: "experiment", hintAr: "تجربة" }
+            ],
+
+            // Section 5: Complete the Sentences (6 items from Worksheet 3)
+            sec5Bank: ["classical", "poetry", "pyramid", "member", "program", "festival"],
+            sec5Items: [
+                { id: 1, before: "We watched the school", after: ".", answer: "program", icon: "program" },
+                { id: 2, before: "Sara likes reading", after: ".", answer: "poetry", icon: "poetry" },
+                { id: 3, before: "The Great", after: "is in Egypt.", answer: "pyramid", icon: "pyramid" },
+                { id: 4, before: "Ali is a", after: "of the football club.", answer: "member", icon: "football" },
+                { id: 5, before: "Mozart wrote", after: "music.", answer: "classical", icon: "classical" },
+                { id: 6, before: "We visited a cultural", after: ".", answer: "festival", icon: "festival" }
+            ]
+        };
+
+        /* =========================================================
+           3. LIVE EXAM STATE
+           ========================================================= */
+        const state = {
+            // Section 1: wordId -> picKey ('a'..'e')
+            sec1Matches: {},
+            selectedWordId: null,
+            selectedPicKey: null,
+
+            // Section 2: itemId -> word
+            sec2Answers: {},
+            activeSec2Blank: 1,
+
+            // Section 3: itemId -> array of entered chars for '_' slots
+            sec3Answers: {},
+
+            // Section 4: itemId -> typed string
+            sec4Answers: {},
+            sec4HintsShown: {},
+
+            // Section 5: itemId -> word
+            sec5Answers: {},
+            activeSec5Blank: 1,
+
+            // Graded flags per section
+            gradedSections: { 1: false, 2: false, 3: false, 4: false, 5: false },
+            examSubmitted: false,
+
+            // Timer & Audio
+            secondsElapsed: 0,
+            timerInterval: null,
+            sfxEnabled: true,
+            currentView: 'all'
+        };
+
+        // Connector palette for Section 1 visual lines
+        const MATCH_COLORS = {
+            1: '#b85630',
+            2: '#2563eb',
+            3: '#16a34a',
+            4: '#9333ea',
+            5: '#d97706'
+        };
+
+        /* =========================================================
+           4. TONE.JS AUDIO ENGINE & MICROSOFT AVA TTS ENGINE
+           ========================================================= */
+        let toneStarted = false;
+        const PREFERRED_VOICE_NAME = 'Microsoft Ava Multilingual Online (Natural) - English (United States)';
+        let selectedVoiceName = null;
+        let availableVoices = [];
+
+        async function playSound(type) {
+            if (!state.sfxEnabled) return;
+            try {
+                if (!toneStarted && typeof Tone !== 'undefined') {
+                    await Tone.start();
+                    toneStarted = true;
+                }
+                const synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.01, decay: 0.12, sustain: 0.04, release: 0.2 }
+                }).toDestination();
+                synth.volume.value = -10;
+                const now = Tone.now();
+
+                if (type === 'tap') {
+                    synth.triggerAttackRelease('E5', '32n', now);
+                } else if (type === 'link') {
+                    synth.triggerAttackRelease('C5', '32n', now);
+                    synth.triggerAttackRelease('G5', '16n', now + 0.07);
+                } else if (type === 'unlink') {
+                    synth.triggerAttackRelease('G4', '32n', now);
+                    synth.triggerAttackRelease('D4', '32n', now + 0.06);
+                } else if (type === 'success') {
+                    synth.triggerAttackRelease('C5', '16n', now);
+                    synth.triggerAttackRelease('E5', '16n', now + 0.08);
+                    synth.triggerAttackRelease('G5', '16n', now + 0.16);
+                    synth.triggerAttackRelease('C6', '8n', now + 0.24);
+                } else if (type === 'fanfare') {
+                    synth.triggerAttackRelease(['C4', 'E4', 'G4'], '16n', now);
+                    synth.triggerAttackRelease(['D4', 'F4', 'A4'], '16n', now + 0.14);
+                    synth.triggerAttackRelease(['E4', 'G4', 'B4'], '16n', now + 0.28);
+                    synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '2n', now + 0.42);
+                } else if (type === 'error') {
+                    synth.triggerAttackRelease('E3', '16n', now);
+                    synth.triggerAttackRelease('C3', '8n', now + 0.11);
+                }
+            } catch (e) { /* Ignore */ }
+        }
+
+        function findAvaVoice(voices) {
+            return voices.find(v => v.name === PREFERRED_VOICE_NAME)
+                || voices.find(v => /Microsoft\s+Ava\s+Multilingual/i.test(v.name))
+                || voices.find(v => /Ava/i.test(v.name) && /Natural/i.test(v.name) && /^en/i.test(v.lang))
+                || voices.find(v => /Ava/i.test(v.name) && /^en/i.test(v.lang))
+                || null;
+        }
+
+        function loadSpeechVoices() {
+            if (!('speechSynthesis' in window)) return;
+            availableVoices = window.speechSynthesis.getVoices();
+            if (!selectedVoiceName && availableVoices.length) {
+                const ava = findAvaVoice(availableVoices);
+                if (ava) selectedVoiceName = ava.name;
+            }
+            updateActiveVoiceUI();
+        }
+
+        if ('speechSynthesis' in window) {
+            loadSpeechVoices();
+            window.speechSynthesis.onvoiceschanged = loadSpeechVoices;
+        }
+
+        function getBestEnVoice() {
+            if (!availableVoices.length && 'speechSynthesis' in window) {
+                availableVoices = window.speechSynthesis.getVoices();
+                if (!selectedVoiceName && availableVoices.length) {
+                    const ava = findAvaVoice(availableVoices);
+                    if (ava) selectedVoiceName = ava.name;
+                }
+            }
+            if (!availableVoices.length) return null;
+            if (selectedVoiceName) {
+                const chosen = availableVoices.find(v => v.name === selectedVoiceName);
+                if (chosen) return chosen;
+            }
+            return findAvaVoice(availableVoices)
+                || availableVoices.find(v => /en[-_]US/i.test(v.lang) && /Natural|Google|Samantha|Microsoft Aria|Zira/i.test(v.name))
+                || availableVoices.find(v => /^en/i.test(v.lang))
+                || null;
+        }
+
+        function updateActiveVoiceUI() {
+            const labelEl = document.getElementById('activeVoiceLabel');
+            const listEl = document.getElementById('voiceOptionsList');
+            const currentVoice = getBestEnVoice();
+            if (labelEl) labelEl.textContent = currentVoice ? currentVoice.name : PREFERRED_VOICE_NAME;
+            if (listEl) {
+                const enVoices = availableVoices.filter(v => /^en/i.test(v.lang)).sort((a, b) => {
+                    const aAva = /Ava/i.test(a.name) ? -1 : 0;
+                    const bAva = /Ava/i.test(b.name) ? -1 : 0;
+                    if (aAva !== bAva) return aAva - bAva;
+                    return (/Natural|Online/i.test(a.name) ? -1 : 0) - (/Natural|Online/i.test(b.name) ? -1 : 0);
+                });
+                if (!enVoices.length) {
+                    listEl.innerHTML = `<div class="text-xs text-slate-500 p-2 text-center font-semibold">يُنصح بمتصفح Microsoft Edge لتفعيل صوت Ava الطبيعي</div>`;
+                    return;
+                }
+                listEl.innerHTML = enVoices.map(v => {
+                    const active = currentVoice && currentVoice.name === v.name;
+                    const escaped = v.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    return `<button type="button" onclick="selectEnglishVoice('${escaped}')" class="w-full text-left px-3 py-1.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 ${active ? 'bg-indigo-100 text-indigo-900' : 'hover:bg-slate-50 text-slate-700'}"><span class="en-text truncate">${v.name}</span>${active ? '<span class="text-indigo-600">✓</span>' : ''}</button>`;
+                }).join('');
+            }
+        }
+
+        function toggleVoiceDropdown() {
+            const menu = document.getElementById('voiceDropdownMenu');
+            if (!menu) return;
+            loadSpeechVoices();
+            menu.classList.toggle('hidden');
+        }
+
+        function selectEnglishVoice(name) {
+            selectedVoiceName = name;
+            updateActiveVoiceUI();
+            document.getElementById('voiceDropdownMenu')?.classList.add('hidden');
+            showToast('تم تفعيل المتحدثة: ' + name, 'success');
+            testActiveVoice();
+        }
+
+        function testActiveVoice() {
+            speakEn('Good luck on your Unit three vocabulary test!');
+        }
+
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('voiceDropdownMenu');
+            const btn = document.getElementById('activeVoiceBtn');
+            if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && btn && !btn.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        function speakEn(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'en-US';
+            utter.rate = 0.92;
+            utter.pitch = 1.0;
+            const voice = getBestEnVoice();
+            if (voice) {
+                utter.voice = voice;
+                if (voice.lang) utter.lang = voice.lang;
+            }
+            window.speechSynthesis.speak(utter);
+        }
+
+        /* =========================================================
+           5. RENDER SECTION 1: MATCH WORDS WITH PICTURES
+           ========================================================= */
+        function renderSection1() {
+            const wordsCol = document.getElementById('matchWordsCol');
+            const picsCol = document.getElementById('matchPicsCol');
+
+            wordsCol.innerHTML = EXAM_DATA.sec1Words.map(w => {
+                const matchedPic = state.sec1Matches[w.id];
+                const isSelected = state.selectedWordId === w.id;
+                const color = MATCH_COLORS[w.id];
+                const graded = state.gradedSections[1];
+                const isCorrect = graded && matchedPic === w.answer;
+                const isWrong = graded && matchedPic !== w.answer;
+
+                let borderClass = 'border-olive-200 bg-warmcream hover:border-olive-400';
+                if (isCorrect) borderClass = 'border-emerald-500 bg-emerald-50';
+                else if (isWrong) borderClass = 'border-rose-500 bg-rose-50';
+                else if (matchedPic) borderClass = 'border-olive-500 bg-olive-50/70';
+
+                return `
+                    <div id="match-word-${w.id}" onclick="selectMatchWord(${w.id})"
+                        class="match-item ${borderClass} ${isSelected ? 'selected-match' : ''} cursor-pointer rounded-2xl border-2 px-3.5 py-3 flex items-center justify-between gap-2 shadow-xs">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-full text-white font-black text-sm flex items-center justify-center shrink-0" style="background:${color}">${w.id}</span>
+                            <span class="en-text text-base sm:text-lg font-bold text-slate-800">${w.text}</span>
+                            <button type="button" onclick="event.stopPropagation(); speakEn('${w.speak}')" title="استمع للكلمة"
+                                class="w-7 h-7 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 text-xs flex items-center justify-center transition">🔊</button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${isWrong ? `<span class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-lg en-text">✓ ${w.answer}</span>` : ''}
+                            <div class="w-9 h-9 rounded-xl border-2 ${matchedPic ? 'border-transparent text-white font-black' : 'border-slate-300 bg-white text-slate-300'} flex items-center justify-center en-text text-base shadow-inner"
+                                style="${matchedPic ? `background:${isCorrect ? '#10b981' : isWrong ? '#ef4444' : color}` : ''}">
+                                ${matchedPic ? matchedPic : '?'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            picsCol.innerHTML = EXAM_DATA.sec1Pics.map(p => {
+                // Find if any word is matched to this pic
+                const matchedWordId = Object.keys(state.sec1Matches).find(k => state.sec1Matches[k] === p.key);
+                const isSelected = state.selectedPicKey === p.key;
+                const graded = state.gradedSections[1];
+                const expectedWord = EXAM_DATA.sec1Words.find(w => w.answer === p.key);
+                const isCorrect = graded && matchedWordId && Number(matchedWordId) === expectedWord.id;
+                const isWrong = graded && matchedWordId && Number(matchedWordId) !== expectedWord.id;
+
+                let borderClass = 'border-olive-200 bg-white hover:border-terra-400';
+                if (isCorrect) borderClass = 'border-emerald-500 bg-emerald-50';
+                else if (isWrong) borderClass = 'border-rose-500 bg-rose-50';
+                else if (matchedWordId) borderClass = 'border-olive-500 bg-olive-50/40';
+
+                return `
+                    <div id="match-pic-${p.key}" onclick="selectMatchPic('${p.key}')"
+                        class="match-item ${borderClass} ${isSelected ? 'selected-match' : ''} cursor-pointer rounded-2xl border-2 p-2.5 flex items-center justify-between gap-3 shadow-xs">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-xl bg-terra-600 text-white font-black en-text text-base flex items-center justify-center shrink-0">${p.key}</span>
+                            <div class="w-16 h-16 rounded-xl overflow-hidden border border-olive-100 bg-warmcream shrink-0">${ICONS[p.icon]}</div>
+                        </div>
+                        ${matchedWordId
+                            ? `<span class="px-2.5 py-1 rounded-xl text-white font-black text-xs en-text" style="background:${isCorrect ? '#10b981' : isWrong ? '#ef4444' : MATCH_COLORS[matchedWordId]}">#${matchedWordId}</span>`
+                            : `<span class="text-xs font-bold text-slate-400 px-2">اختر</span>`}
+                    </div>
+                `;
+            }).join('');
+
+            requestAnimationFrame(drawMatchLines);
+        }
+
+        function selectMatchWord(wordId) {
+            state.gradedSections[1] = false;
+            if (state.selectedWordId === wordId) {
+                // Deselect or unlink if already matched
+                if (state.sec1Matches[wordId]) {
+                    delete state.sec1Matches[wordId];
+                    playSound('unlink');
+                }
+                state.selectedWordId = null;
+            } else {
+                state.selectedWordId = wordId;
+                playSound('tap');
+                if (state.selectedPicKey) {
+                    linkMatchPair(state.selectedWordId, state.selectedPicKey);
+                    return;
+                }
+            }
+            renderSection1();
+            updateGlobalProgress();
+        }
+
+        function selectMatchPic(picKey) {
+            state.gradedSections[1] = false;
+            if (state.selectedWordId) {
+                linkMatchPair(state.selectedWordId, picKey);
+                return;
+            }
+            // If clicking an already linked picture without selecting a word, unlink it
+            const existingWordId = Object.keys(state.sec1Matches).find(k => state.sec1Matches[k] === picKey);
+            if (existingWordId && state.selectedPicKey === picKey) {
+                delete state.sec1Matches[existingWordId];
+                state.selectedPicKey = null;
+                playSound('unlink');
+            } else {
+                state.selectedPicKey = (state.selectedPicKey === picKey) ? null : picKey;
+                playSound('tap');
+            }
+            renderSection1();
+            updateGlobalProgress();
+        }
+
+        function linkMatchPair(wordId, picKey) {
+            // Ensure 1-to-1 matching: remove picKey from any other word first
+            Object.keys(state.sec1Matches).forEach(k => {
+                if (state.sec1Matches[k] === picKey) delete state.sec1Matches[k];
+            });
+            state.sec1Matches[wordId] = picKey;
+            state.selectedWordId = null;
+            state.selectedPicKey = null;
+            playSound('link');
+            renderSection1();
+            updateGlobalProgress();
+        }
+
+        function clearMatches() {
+            state.sec1Matches = {};
+            state.selectedWordId = null;
+            state.selectedPicKey = null;
+            state.gradedSections[1] = false;
+            playSound('unlink');
+            renderSection1();
+            updateGlobalProgress();
+        }
+
+        function drawMatchLines() {
+            const svg = document.getElementById('matchLinesSvg');
+            const wrapper = document.getElementById('matchingBoardWrapper');
+            if (!svg || !wrapper) return;
+
+            const wrapRect = wrapper.getBoundingClientRect();
+            svg.setAttribute('viewBox', `0 0 ${wrapRect.width} ${wrapRect.height}`);
+            let paths = '';
+
+            Object.entries(state.sec1Matches).forEach(([wordId, picKey]) => {
+                const wordEl = document.getElementById(`match-word-${wordId}`);
+                const picEl = document.getElementById(`match-pic-${picKey}`);
+                if (!wordEl || !picEl) return;
+
+                const wRect = wordEl.getBoundingClientRect();
+                const pRect = picEl.getBoundingClientRect();
+
+                const x1 = wRect.right - wrapRect.left;
+                const y1 = wRect.top + wRect.height / 2 - wrapRect.top;
+                const x2 = pRect.left - wrapRect.left;
+                const y2 = pRect.top + pRect.height / 2 - wrapRect.top;
+                const cx = (x1 + x2) / 2;
+
+                const wordObj = EXAM_DATA.sec1Words.find(w => w.id === Number(wordId));
+                let stroke = MATCH_COLORS[wordId];
+                if (state.gradedSections[1]) {
+                    stroke = (wordObj.answer === picKey) ? '#10b981' : '#ef4444';
+                }
+
+                paths += `
+                    <path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}"
+                        fill="none" stroke="${stroke}" stroke-width="3.5" stroke-linecap="round" opacity="0.88" />
+                    <circle cx="${x1}" cy="${y1}" r="5" fill="${stroke}" />
+                    <circle cx="${x2}" cy="${y2}" r="5" fill="${stroke}" />
+                `;
+            });
+            svg.innerHTML = paths;
+        }
+
+        window.addEventListener('resize', () => {
+            requestAnimationFrame(drawMatchLines);
+        });
+
+        /* =========================================================
+           6. RENDER WORD BANK SECTIONS (SECTION 2 & SECTION 5)
+           ========================================================= */
+        function renderWordBankSection(secNum) {
+            const isSec2 = secNum === 2;
+            const bank = isSec2 ? EXAM_DATA.sec2Bank : EXAM_DATA.sec5Bank;
+            const items = isSec2 ? EXAM_DATA.sec2Items : EXAM_DATA.sec5Items;
+            const answers = isSec2 ? state.sec2Answers : state.sec5Answers;
+            const activeBlank = isSec2 ? state.activeSec2Blank : state.activeSec5Blank;
+            const graded = state.gradedSections[secNum];
+
+            const bankEl = document.getElementById(isSec2 ? 'wordBank2' : 'wordBank5');
+            const listEl = document.getElementById(isSec2 ? 'sec2SentencesList' : 'sec5SentencesList');
+
+            const usedWords = new Set(Object.values(answers));
+
+            bankEl.innerHTML = bank.map(word => {
+                const isUsed = usedWords.has(word);
+                return `
+                    <button type="button"
+                        draggable="${!isUsed}"
+                        ondragstart="handleDragStart(event, ${secNum}, '${word}')"
+                        onclick="handleBankChipClick(${secNum}, '${word}')"
+                        class="word-chip ${isUsed ? 'chip-used bg-slate-200 text-slate-500 border-slate-300' : 'bg-white text-olive-800 border-olive-300 hover:border-terra-500 hover:bg-terra-50'} px-4 py-2 rounded-xl border-2 en-text font-bold text-sm sm:text-base shadow-xs">
+                        ${word}
+                    </button>
+                `;
+            }).join('');
+
+            listEl.innerHTML = items.map(item => {
+                const val = answers[item.id] || '';
+                const isActive = activeBlank === item.id;
+                const isCorrect = graded && val === item.answer;
+                const isWrong = graded && val !== item.answer;
+
+                const fullSentenceSpeak = `${item.before} ${val || item.answer} ${item.after}`.replace(' .', '.');
+
+                return `
+                    <div class="rounded-2xl border-2 ${isCorrect ? 'border-emerald-400 bg-emerald-50/60' : isWrong ? 'border-rose-400 bg-rose-50/60' : 'border-olive-100 bg-warmcream/70'} p-3.5 flex items-center gap-3 transition">
+                        <span class="w-8 h-8 rounded-full bg-terra-500 text-white font-black text-sm flex items-center justify-center shrink-0">${item.id}</span>
+                        <div class="w-12 h-12 rounded-xl overflow-hidden border border-olive-200/70 bg-white shrink-0">${ICONS[item.icon]}</div>
+                        <div class="flex-1 en-sentence text-sm sm:text-base font-bold text-slate-800 leading-relaxed">
+                            <span>${item.before}</span>
+                            <span
+                                onclick="handleBlankClick(${secNum}, ${item.id})"
+                                ondragover="handleDragOver(event)"
+                                ondragleave="handleDragLeave(event)"
+                                ondrop="handleDrop(event, ${secNum}, ${item.id})"
+                                class="blank-slot ${val ? 'filled-blank' : ''} ${isActive ? 'active-blank' : ''} ${isCorrect ? 'graded-correct' : ''} ${isWrong ? 'graded-wrong' : ''}">
+                                ${val || '............'}
+                            </span>
+                            <span>${item.after}</span>
+                            ${isWrong ? `<div class="mt-1 text-xs font-extrabold text-emerald-700 en-text">✓ Correct: ${item.answer}</div>` : ''}
+                        </div>
+                        <button type="button" onclick="speakEn('${fullSentenceSpeak.replace(/'/g, "\\'")}')" title="استمع للجملة"
+                            class="w-8 h-8 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-sm flex items-center justify-center shrink-0 transition">🔊</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleBankChipClick(secNum, word) {
+            const isSec2 = secNum === 2;
+            const items = isSec2 ? EXAM_DATA.sec2Items : EXAM_DATA.sec5Items;
+            const answers = isSec2 ? state.sec2Answers : state.sec5Answers;
+
+            if (Object.values(answers).includes(word)) return;
+            state.gradedSections[secNum] = false;
+
+            let targetId = isSec2 ? state.activeSec2Blank : state.activeSec5Blank;
+            // If current active blank is already filled or null, pick the first empty blank
+            if (!targetId || answers[targetId]) {
+                const firstEmpty = items.find(i => !answers[i.id]);
+                targetId = firstEmpty ? firstEmpty.id : items[0].id;
+            }
+
+            answers[targetId] = word;
+            playSound('link');
+
+            // Auto-advance active blank to next empty one
+            const nextEmpty = items.find(i => !answers[i.id]);
+            if (isSec2) state.activeSec2Blank = nextEmpty ? nextEmpty.id : null;
+            else state.activeSec5Blank = nextEmpty ? nextEmpty.id : null;
+
+            renderWordBankSection(secNum);
+            updateGlobalProgress();
+        }
+
+        function handleBlankClick(secNum, itemId) {
+            const isSec2 = secNum === 2;
+            const answers = isSec2 ? state.sec2Answers : state.sec5Answers;
+            state.gradedSections[secNum] = false;
+
+            if (answers[itemId]) {
+                // Return word back to bank
+                delete answers[itemId];
+                playSound('unlink');
+            } else {
+                playSound('tap');
+            }
+            if (isSec2) state.activeSec2Blank = itemId;
+            else state.activeSec5Blank = itemId;
+
+            renderWordBankSection(secNum);
+            updateGlobalProgress();
+        }
+
+        function handleDragStart(ev, secNum, word) {
+            ev.dataTransfer.setData('text/plain', JSON.stringify({ secNum, word }));
+        }
+        function handleDragOver(ev) {
+            ev.preventDefault();
+            ev.currentTarget.classList.add('drag-over');
+        }
+        function handleDragLeave(ev) {
+            ev.currentTarget.classList.remove('drag-over');
+        }
+        function handleDrop(ev, targetSecNum, itemId) {
+            ev.preventDefault();
+            ev.currentTarget.classList.remove('drag-over');
+            try {
+                const payload = JSON.parse(ev.dataTransfer.getData('text/plain'));
+                if (payload.secNum !== targetSecNum) return;
+                const answers = targetSecNum === 2 ? state.sec2Answers : state.sec5Answers;
+                state.gradedSections[targetSecNum] = false;
+                // Remove word if used elsewhere in same bank
+                Object.keys(answers).forEach(k => { if (answers[k] === payload.word) delete answers[k]; });
+                answers[itemId] = payload.word;
+                playSound('link');
+                renderWordBankSection(targetSecNum);
+                updateGlobalProgress();
+            } catch (e) { /* Ignore */ }
+        }
+
+        /* =========================================================
+           7. RENDER SECTION 3: COMPLETE THE MISSING LETTERS (8 Qs)
+           ========================================================= */
+        function getFormedSec3Word(item) {
+            const entries = state.sec3Answers[item.id] || [];
+            let blankIdx = 0;
+            return item.pattern.split('').map(ch => {
+                if (ch === '_') {
+                    const val = (entries[blankIdx] || '').trim().toLowerCase();
+                    blankIdx++;
+                    return val || '_';
+                }
+                return ch;
+            }).join('');
+        }
+
+        function renderSection3() {
+            const grid = document.getElementById('sec3LettersGrid');
+            const graded = state.gradedSections[3];
+
+            grid.innerHTML = EXAM_DATA.sec3Items.map(item => {
+                const formed = getFormedSec3Word(item);
+                const isComplete = !formed.includes('_');
+                const isCorrect = graded && formed.toLowerCase() === item.answer.toLowerCase();
+                const isWrong = graded && formed.toLowerCase() !== item.answer.toLowerCase();
+
+                let blankIdx = 0;
+                const slotsHTML = item.pattern.split('').map((ch, charPos) => {
+                    if (ch === '_') {
+                        const thisIdx = blankIdx;
+                        const val = (state.sec3Answers[item.id]?.[thisIdx]) || '';
+                        const expectedChar = item.answer[charPos];
+                        const slotClass = graded
+                            ? (val.toLowerCase() === expectedChar.toLowerCase() ? 'correct-slot' : 'wrong-slot')
+                            : '';
+                        blankIdx++;
+                        return `<input type="text" maxlength="1" autocomplete="off" spellcheck="false"
+                            id="sec3-in-${item.id}-${thisIdx}"
+                            value="${val}"
+                            oninput="handleSec3Input(${item.id}, ${thisIdx}, this)"
+                            onkeydown="handleSec3Keydown(event, ${item.id}, ${thisIdx})"
+                            class="letter-input ${slotClass}" aria-label="Missing letter">`;
+                    }
+                    return `<span class="en-text text-lg sm:text-xl font-black text-slate-800 px-0.5">${ch}</span>`;
+                }).join('');
+
+                return `
+                    <div class="rounded-2xl border-2 ${isCorrect ? 'border-emerald-400 bg-emerald-50/60' : isWrong ? 'border-rose-400 bg-rose-50/60' : 'border-olive-100 bg-warmcream/70'} p-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-full bg-terra-500 text-white font-black text-sm flex items-center justify-center shrink-0">${item.id}</span>
+                            <div class="w-12 h-12 rounded-xl overflow-hidden border border-olive-200 bg-white shrink-0">${ICONS[item.icon]}</div>
+                            <button type="button" onclick="speakEn('${item.answer}')" title="استمع لنطق الكلمة"
+                                class="w-8 h-8 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-sm flex items-center justify-center shrink-0 transition">🔊</button>
+                            <div class="flex items-center gap-1 bg-white px-2.5 py-1.5 rounded-xl border border-olive-200">
+                                ${slotsHTML}
+                            </div>
+                        </div>
+
+                        <!-- Formed Word Preview Box (Matches worksheet arrow -> [box]) -->
+                        <div class="flex items-center gap-2 ml-auto">
+                            <span class="text-terra-500 font-black">➜</span>
+                            <div id="sec3-preview-${item.id}" class="min-w-[96px] text-center px-3 py-1.5 rounded-xl border-2 en-text font-bold text-sm ${isCorrect ? 'border-emerald-500 bg-emerald-100 text-emerald-900' : isWrong ? 'border-rose-400 bg-rose-100 text-rose-900' : isComplete ? 'border-olive-500 bg-olive-50 text-olive-900' : 'border-slate-200 bg-white text-slate-400'}">
+                                ${formed}
+                            </div>
+                            ${isWrong ? `<span class="en-text text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2 py-1 rounded-lg">✓ ${item.answer}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleSec3Input(itemId, blankIdx, inputEl) {
+            const cleanChar = inputEl.value.replace(/[^a-zA-Z]/g, '').slice(-1).toLowerCase();
+            inputEl.value = cleanChar;
+            if (!state.sec3Answers[itemId]) state.sec3Answers[itemId] = [];
+            state.sec3Answers[itemId][blankIdx] = cleanChar;
+            state.gradedSections[3] = false;
+
+            // Update preview immediately without re-rendering inputs (keeps focus smooth!)
+            const item = EXAM_DATA.sec3Items.find(i => i.id === itemId);
+            const previewEl = document.getElementById(`sec3-preview-${itemId}`);
+            if (previewEl && item) {
+                const formed = getFormedSec3Word(item);
+                previewEl.textContent = formed;
+                previewEl.className = `min-w-[96px] text-center px-3 py-1.5 rounded-xl border-2 en-text font-bold text-sm ${!formed.includes('_') ? 'border-olive-500 bg-olive-50 text-olive-900' : 'border-slate-200 bg-white text-slate-400'}`;
+            }
+
+            // Auto-focus next blank in same word
+            if (cleanChar) {
+                playSound('tap');
+                const nextSlot = document.getElementById(`sec3-in-${itemId}-${blankIdx + 1}`);
+                if (nextSlot) nextSlot.focus();
+            }
+            updateGlobalProgress();
+        }
+
+        function handleSec3Keydown(ev, itemId, blankIdx) {
+            if (ev.key === 'Backspace' && !ev.target.value && blankIdx > 0) {
+                const prevSlot = document.getElementById(`sec3-in-${itemId}-${blankIdx - 1}`);
+                if (prevSlot) prevSlot.focus();
+            }
+        }
+
+        /* =========================================================
+           8. RENDER SECTION 4: WRITE THE CORRECT WORD (5 Qs)
+           ========================================================= */
+        function renderSection4() {
+            const list = document.getElementById('sec4DefinitionsList');
+            const graded = state.gradedSections[4];
+
+            list.innerHTML = EXAM_DATA.sec4Items.map(item => {
+                const val = state.sec4Answers[item.id] || '';
+                const cleanVal = val.trim().toLowerCase();
+                const isCorrect = graded && cleanVal === item.answer.toLowerCase();
+                const isWrong = graded && cleanVal !== item.answer.toLowerCase();
+                const hintShown = state.sec4HintsShown[item.id];
+                const clueSpeech = `${item.before} blank ${item.after}`;
+
+                return `
+                    <div class="rounded-2xl border-2 ${isCorrect ? 'border-emerald-400 bg-emerald-50/60' : isWrong ? 'border-rose-400 bg-rose-50/60' : 'border-olive-100 bg-warmcream/70'} p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 flex-1">
+                            <span class="w-8 h-8 rounded-full bg-terra-500 text-white font-black text-sm flex items-center justify-center shrink-0">${item.id}</span>
+                            <div class="w-12 h-12 rounded-xl overflow-hidden border border-olive-200 bg-white shrink-0">${ICONS[item.icon]}</div>
+                            <div class="en-sentence text-sm sm:text-base font-bold text-slate-800 leading-relaxed flex-1">
+                                <span>${item.before}</span>
+                                <input type="text" autocomplete="off" spellcheck="false"
+                                    value="${val}"
+                                    oninput="handleSec4Input(${item.id}, this.value)"
+                                    placeholder="type word..."
+                                    class="mx-1.5 px-3 py-1.5 w-36 sm:w-44 rounded-xl border-2 en-text font-bold text-sm sm:text-base outline-none transition ${isCorrect ? 'border-emerald-500 bg-emerald-100 text-emerald-900' : isWrong ? 'border-rose-500 bg-rose-100 text-rose-900' : 'border-olive-300 bg-white text-olive-900 focus:border-amber-500 focus:ring-2 focus:ring-amber-200'}">
+                                <span>${item.after}</span>
+                                ${hintShown ? `<div dir="rtl" class="mt-1.5 text-xs font-extrabold text-amber-800 bg-amber-100/90 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg">💡 تلميح: معناها "${item.hintAr}" وتبدأ بحرف <span class="en-text font-black uppercase">${item.answer[0]}</span> (${item.answer.length} حروف)</div>` : ''}
+                                ${isWrong ? `<div class="mt-1 text-xs font-extrabold text-emerald-700 en-text">✓ Correct answer: ${item.answer}</div>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                            <button type="button" onclick="toggleSec4Hint(${item.id})" title="تلميح"
+                                class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-extrabold transition">
+                                💡 تلميح
+                            </button>
+                            <button type="button" onclick="speakEn('${clueSpeech.replace(/'/g, "\\'")}')" title="استمع للسؤال"
+                                class="w-8 h-8 rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 text-sm flex items-center justify-center transition">🔊</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleSec4Input(itemId, value) {
+            state.sec4Answers[itemId] = value;
+            state.gradedSections[4] = false;
+            updateGlobalProgress();
+        }
+
+        function toggleSec4Hint(itemId) {
+            state.sec4HintsShown[itemId] = !state.sec4HintsShown[itemId];
+            playSound('tap');
+            renderSection4();
+        }
+
+        /* =========================================================
+           9. GRADING, PROGRESS TRACKING & FULL MARK CERTIFICATE
+           ========================================================= */
+        function computeSectionStats(secNum) {
+            if (secNum === 1) {
+                const total = EXAM_DATA.sec1Words.length;
+                const answered = Object.keys(state.sec1Matches).length;
+                const correct = EXAM_DATA.sec1Words.filter(w => state.sec1Matches[w.id] === w.answer).length;
+                return { total, answered, correct };
+            }
+            if (secNum === 2) {
+                const total = EXAM_DATA.sec2Items.length;
+                const answered = Object.keys(state.sec2Answers).length;
+                const correct = EXAM_DATA.sec2Items.filter(i => state.sec2Answers[i.id] === i.answer).length;
+                return { total, answered, correct };
+            }
+            if (secNum === 3) {
+                const total = EXAM_DATA.sec3Items.length;
+                const answered = EXAM_DATA.sec3Items.filter(i => !getFormedSec3Word(i).includes('_')).length;
+                const correct = EXAM_DATA.sec3Items.filter(i => getFormedSec3Word(i).toLowerCase() === i.answer.toLowerCase()).length;
+                return { total, answered, correct };
+            }
+            if (secNum === 4) {
+                const total = EXAM_DATA.sec4Items.length;
+                const answered = EXAM_DATA.sec4Items.filter(i => (state.sec4Answers[i.id] || '').trim().length > 0).length;
+                const correct = EXAM_DATA.sec4Items.filter(i => (state.sec4Answers[i.id] || '').trim().toLowerCase() === i.answer.toLowerCase()).length;
+                return { total, answered, correct };
+            }
+            if (secNum === 5) {
+                const total = EXAM_DATA.sec5Items.length;
+                const answered = Object.keys(state.sec5Answers).length;
+                const correct = EXAM_DATA.sec5Items.filter(i => state.sec5Answers[i.id] === i.answer).length;
+                return { total, answered, correct };
+            }
+            return { total: 0, answered: 0, correct: 0 };
+        }
+
+        function updateGlobalProgress() {
+            let totalQ = 0, totalAns = 0, totalCorrect = 0;
+            [1, 2, 3, 4, 5].forEach(n => {
+                const s = computeSectionStats(n);
+                totalQ += s.total;
+                totalAns += s.answered;
+                totalCorrect += s.correct;
+                const badge = document.getElementById(`badge-sec${n}`);
+                if (badge) {
+                    badge.textContent = state.gradedSections[n] ? `(${s.correct}/${s.total}✓)` : `(${s.answered}/${s.total})`;
+                }
+            });
+
+            const pct = Math.round((totalAns / totalQ) * 100);
+            document.getElementById('topProgressBar').style.width = `${pct}%`;
+
+            if (state.examSubmitted) {
+                document.getElementById('scorePillTitle').textContent = 'الدرجة';
+                document.getElementById('headerProgressValue').textContent = `${totalCorrect} / ${totalQ}`;
+            } else {
+                document.getElementById('scorePillTitle').textContent = 'المُنجز';
+                document.getElementById('headerProgressValue').textContent = `${totalAns} / ${totalQ}`;
+            }
+        }
+
+        function checkSection(secNum) {
+            state.gradedSections[secNum] = true;
+            const stats = computeSectionStats(secNum);
+
+            if (secNum === 1) renderSection1();
+            if (secNum === 2) renderWordBankSection(2);
+            if (secNum === 3) renderSection3();
+            if (secNum === 4) renderSection4();
+            if (secNum === 5) renderWordBankSection(5);
+
+            updateGlobalProgress();
+
+            if (stats.correct === stats.total) {
+                playSound('success');
+                launchConfetti(45);
+                showToast(`ممتاز! درجة كاملة في القسم ${secNum} (${stats.correct}/${stats.total}) 🌟`, 'success');
+            } else {
+                playSound('error');
+                showToast(`نتيجة القسم ${secNum}: ${stats.correct} من ${stats.total} — راجع الإجابات المظلّلة بالأحمر ✏️`, 'warning');
+            }
+        }
+
+        function submitFullExam() {
+            // Grade all 5 sections
+            [1, 2, 3, 4, 5].forEach(n => state.gradedSections[n] = true);
+            state.examSubmitted = true;
+
+            renderSection1();
+            renderWordBankSection(2);
+            renderSection3();
+            renderSection4();
+            renderWordBankSection(5);
+            updateGlobalProgress();
+
+            const sectionTitles = {
+                1: '1️⃣ التوصيل بالصور (Match Words)',
+                2: '2️⃣ إكمال الجمل — بنك الكلمات 1',
+                3: '3️⃣ إكمال الحروف الناقصة (Spelling)',
+                4: '4️⃣ كتابة الكلمة الصحيحة (Definitions)',
+                5: '5️⃣ إكمال الجمل — بنك الكلمات 2'
+            };
+
+            let totalCorrect = 0, totalQ = 0;
+            const breakdownHTML = [1, 2, 3, 4, 5].map(n => {
+                const s = computeSectionStats(n);
+                totalCorrect += s.correct;
+                totalQ += s.total;
+                const ok = s.correct === s.total;
+                return `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl ${ok ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-slate-50 border border-slate-200 text-slate-700'}">
+                        <span>${sectionTitles[n]}</span>
+                        <span class="en-text font-black px-2.5 py-0.5 rounded-lg ${ok ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-900'}">${s.correct} / ${s.total}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const pct = Math.round((totalCorrect / totalQ) * 100);
+            const studentName = document.getElementById('studentNameInput').value.trim() || 'بطل الوحدة الثالثة';
+            const studentClass = document.getElementById('studentClassInput').value.trim();
+
+            document.getElementById('finalScoreFraction').textContent = `${totalCorrect}/${totalQ}`;
+            document.getElementById('finalScorePercent').textContent = `${pct}%`;
+            document.getElementById('finalElapsedTime').textContent = formatTime(state.secondsElapsed);
+            document.getElementById('sectionBreakdownList').innerHTML = breakdownHTML;
+            document.getElementById('resultStudentLine').textContent = studentClass ? `الطالب/ة: ${studentName} • الصف: ${studentClass}` : `الطالب/ة: ${studentName}`;
+
+            if (pct === 100) {
+                document.getElementById('resultMedalEmoji').textContent = '👑';
+                document.getElementById('resultHeadline').textContent = 'علامة كاملة! FULL MARK بامتياز!';
+                playSound('fanfare');
+                launchConfetti(110);
+                speakEn('Congratulations! You got a full mark! Amazing work!');
+            } else if (pct >= 80) {
+                document.getElementById('resultMedalEmoji').textContent = '🏆';
+                document.getElementById('resultHeadline').textContent = 'أداء رائع وممتاز جداً!';
+                playSound('fanfare');
+                launchConfetti(75);
+                speakEn('Great job! Keep up the great work!');
+            } else if (pct >= 50) {
+                document.getElementById('resultMedalEmoji').textContent = '🌟';
+                document.getElementById('resultHeadline').textContent = 'محاولة جيدة! يمكنك الوصول للعلامة الكاملة';
+                playSound('success');
+            } else {
+                document.getElementById('resultMedalEmoji').textContent = '📚';
+                document.getElementById('resultHeadline').textContent = 'راجع الإجابات الصحيحة وحاول مجدداً!';
+                playSound('error');
+            }
+
+            document.getElementById('certificateModal').classList.remove('hidden');
+        }
+
+        function closeCertificateModal() {
+            document.getElementById('certificateModal').classList.add('hidden');
+        }
+
+        /* =========================================================
+           10. VIEW SWITCHER, TIMER, RESET & UTILITIES
+           ========================================================= */
+        function switchView(viewKey) {
+            state.currentView = viewKey;
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                const active = btn.dataset.tab === viewKey;
+                btn.className = active
+                    ? 'nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-olive-700 text-white shadow-sm transition'
+                    : 'nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-olive-50 text-olive-800 hover:bg-olive-100 transition';
+            });
+
+            document.querySelectorAll('.exam-section').forEach(sec => {
+                const show = viewKey === 'all' || sec.id === viewKey;
+                sec.classList.toggle('hidden', !show);
+            });
+
+            if (viewKey === 'all' || viewKey === 'sec1') {
+                requestAnimationFrame(drawMatchLines);
+            }
+        }
+
+        function openResetModal() {
+            document.getElementById('resetModal').classList.remove('hidden');
+        }
+        function closeResetModal() {
+            document.getElementById('resetModal').classList.add('hidden');
+        }
+
+        function confirmResetExam() {
+            state.sec1Matches = {};
+            state.selectedWordId = null;
+            state.selectedPicKey = null;
+            state.sec2Answers = {};
+            state.activeSec2Blank = 1;
+            state.sec3Answers = {};
+            state.sec4Answers = {};
+            state.sec4HintsShown = {};
+            state.sec5Answers = {};
+            state.activeSec5Blank = 1;
+            state.gradedSections = { 1: false, 2: false, 3: false, 4: false, 5: false };
+            state.examSubmitted = false;
+            state.secondsElapsed = 0;
+
+            closeResetModal();
+            closeCertificateModal();
+            renderAll();
+            showToast('تمت إعادة الاختبار بنجاح — بالتوفيق! 🌟', 'info');
+        }
+
+        function toggleSfx() {
+            state.sfxEnabled = !state.sfxEnabled;
+            document.getElementById('sfxIcon').textContent = state.sfxEnabled ? '🔊' : '🔇';
+            showToast(state.sfxEnabled ? 'تم تشغيل المؤثرات الصوتية' : 'تم كتم المؤثرات الصوتية', 'info');
+        }
+
+        function formatTime(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function startTimer() {
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            state.timerInterval = setInterval(() => {
+                if (!state.examSubmitted) {
+                    state.secondsElapsed++;
+                    const el = document.getElementById('examTimer');
+                    if (el) el.textContent = formatTime(state.secondsElapsed);
+                }
+            }, 1000);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-700 text-white',
+                warning: 'bg-amber-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            toast.className = `${colors[type] || colors.info} px-5 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-extrabold text-center transform transition-all duration-300 opacity-0 translate-y-4`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('opacity-0', 'translate-y-4'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+                setTimeout(() => toast.remove(), 320);
+            }, 2600);
+        }
+
+        function launchConfetti(count = 75) {
+            const canvas = document.getElementById('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const colors = ['#f59e0b', '#10b981', '#b85630', '#3b82f6', '#ec4899', '#eab308'];
+            const particles = Array.from({ length: count }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * 100,
+                r: 5 + Math.random() * 6,
+                vx: (Math.random() - 0.5) * 6,
+                vy: 3 + Math.random() * 5,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rot: Math.random() * 360,
+                vrot: (Math.random() - 0.5) * 12
+            }));
+            let frames = 0;
+            function step() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.08;
+                    p.rot += p.vrot;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
+                    ctx.restore();
+                });
+                if (++frames < 105) requestAnimationFrame(step);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            requestAnimationFrame(step);
+        }
+
+        function renderAll() {
+            renderSection1();
+            renderWordBankSection(2);
+            renderSection3();
+            renderSection4();
+            renderWordBankSection(5);
+            updateGlobalProgress();
+        }
+
+        window.onload = function () {
+            loadSpeechVoices();
+            renderAll();
+            startTimer();
+        };
+    </script>
+</body>
+</html>
